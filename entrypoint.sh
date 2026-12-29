@@ -6,16 +6,17 @@ APP_USER=app
 VNC_PID=
 JWM_PID=
 JRIVER_PID=
+PREVENT_MINIMIZE_PID=
 
 cleanup() {
     local pid
     trap - EXIT INT TERM
-    for pid in "$JRIVER_PID" "$JWM_PID" "$VNC_PID"; do
+    for pid in "$PREVENT_MINIMIZE_PID" "$JRIVER_PID" "$JWM_PID" "$VNC_PID"; do
         if [[ -n "$pid" ]]; then
             kill "$pid" 2>/dev/null || true
         fi
     done
-    for pid in "$JRIVER_PID" "$JWM_PID" "$VNC_PID"; do
+    for pid in "$PREVENT_MINIMIZE_PID" "$JRIVER_PID" "$JWM_PID" "$VNC_PID"; do
         if [[ -n "$pid" ]]; then
             wait "$pid" 2>/dev/null || true
         fi
@@ -84,6 +85,9 @@ runuser -u "$APP_USER" -- env \
     XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" \
     "mediacenter${JRIVER_RELEASE}" "${mc_options[@]}" &
 JRIVER_PID=$!
+
+/usr/local/bin/prevent-minimize &
+PREVENT_MINIMIZE_PID=$!
 
 status=0
 wait "$JRIVER_PID" || status=$?

@@ -42,6 +42,7 @@ RUN set -eux; \
         tzdata \
         util-linux \
         wget \
+        wmctrl \
         x11-utils \
         xdotool; \
     if [ "${DEB_URL}" = "repository" ]; then \
@@ -65,7 +66,8 @@ RUN set -eux; \
 
 COPY rootfs/ /
 COPY entrypoint.sh /usr/local/bin/entrypoint
-RUN chmod 0755 /usr/local/bin/entrypoint
+COPY prevent-minimize.sh /usr/local/bin/prevent-minimize
+RUN chmod 0755 /usr/local/bin/entrypoint /usr/local/bin/prevent-minimize
 
 VOLUME ["/config"]
 EXPOSE 5900 52100 52101 52199 1900/udp

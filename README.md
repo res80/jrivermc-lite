@@ -112,7 +112,9 @@ Danach im VNC-Client mit `localhost:5900` verbinden. JRiver laeuft
 standardmaessig mit der Option `/MediaServer`. Zum Aendern kann
 `MC_STARTUP_OPTIONS` gesetzt werden. `USER_ID` und `GROUP_ID` (Standardwert
 jeweils `1000`) legen fest, unter welcher numerischen Benutzer- und
-Gruppen-ID JRiver laeuft.
+Gruppen-ID JRiver laeuft. JRiver wird automatisch im Vollbild gestartet und
+bei einer Minimierung wieder aktiviert; eine JWM-Taskleiste wird nicht
+angezeigt.
 
 Die JRiver-Einstellungen werden in `/config` gespeichert. Medien koennen an
 beliebige Pfade im Container gebunden werden; das Beispiel verwendet
