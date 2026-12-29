@@ -26,6 +26,14 @@ docker build \
 
 Alternativ kann mit `DEB_URL` eine JRiver-`.deb`-Datei installiert werden.
 
+## In GHCR veroeffentlichen
+
+Der Container kann manuell ueber GitHub Actions gebaut und nach GHCR gepusht
+werden. Unter **Actions** den Workflow **Publish container** auswaehlen, auf
+**Run workflow** klicken und den gewuenschten Image-Tag angeben
+(standardmaessig `latest`). Das Image wird als
+`ghcr.io/res80/jrivermc-lite:<tag>` veroeffentlicht.
+
 ## Starten
 
 ```sh
