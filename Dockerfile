@@ -1,7 +1,7 @@
 ARG BASEIMAGE=public.ecr.aws/debian/debian:trixie-slim
 FROM ${BASEIMAGE}
 
-ARG JRIVER_RELEASE=36
+ARG JRIVER_RELEASE=35
 ARG JRIVER_TAG=latest
 ARG APT_REPOSITORY=trixie
 ARG DEB_URL=repository

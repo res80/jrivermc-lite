@@ -57,7 +57,7 @@ Xvnc "$DISPLAY" \
     -MaxIdleTime 0 \
     -SecurityTypes None \
     -rfbport 5900 \
-    -localhost 0 &
+    -localhost 1 &
 VNC_PID=$!
 
 for _ in {1..50}; do
