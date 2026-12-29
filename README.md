@@ -10,18 +10,18 @@ Standardmaessig wird JRiver 35 aus dem `latest`-Repository fuer Debian Trixie
 installiert:
 
 ```sh
-docker build -t jrivermc-lite .
+podman build -t localhost/jrivermc-lite:latest .
 ```
 
 Version, Repository-Zweig und Debian-Basisimage lassen sich beim Bauen
 anpassen:
 
 ```sh
-docker build \
+podman build \
   --build-arg JRIVER_RELEASE=35 \
   --build-arg JRIVER_TAG=latest \
   --build-arg APT_REPOSITORY=trixie \
-  -t jrivermc-lite .
+  -t localhost/jrivermc-lite:latest .
 ```
 
 Alternativ kann mit `DEB_URL` eine JRiver-`.deb`-Datei installiert werden.
@@ -36,19 +36,70 @@ werden. Unter **Actions** den Workflow **Publish container** auswaehlen, auf
 
 ## Starten
 
+Podman Quadlet verwaltet den Container ueber systemd. Erstelle zuerst die
+Datenverzeichnisse und eine Quadlet-Datei in der Benutzersitzung:
+
 ```sh
-docker run -d \
-  --name jrivermc \
-  --restart unless-stopped \
-  --network host \
-  -v /path/to/config:/config \
-  -v /path/to/media:/data/media:ro \
-  jrivermc-lite
+mkdir -p ~/.config/containers/systemd /srv/jrivermc/config /srv/jrivermc/media
+
+cat > ~/.config/containers/systemd/jrivermc.container <<'EOF'
+[Unit]
+Description=JRiver Media Center
+
+[Container]
+ContainerName=jrivermc
+Image=localhost/jrivermc-lite:latest
+Network=host
+Volume=/srv/jrivermc/config:/config:Z
+Volume=/srv/jrivermc/media:/data/media:ro,Z
+Environment=USER_ID=1000
+Environment=GROUP_ID=1000
+Environment=MC_STARTUP_OPTIONS=/MediaServer
+
+[Service]
+Restart=always
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target
+EOF
+
+systemctl --user daemon-reload
+systemctl --user enable --now jrivermc.service
 ```
 
+Passe bei Bedarf die Pfade, `USER_ID`, `GROUP_ID` und
+`MC_STARTUP_OPTIONS` vor dem Aktivieren an. Das local gebaute Image muss in
+derselben Podman-Benutzersitzung vorhanden sein, die den Quadlet-Service
+startet.
+
+Das Container-Image kann alternativ direkt aus GHCR bezogen werden. Dazu in
+der Quadlet-Datei `Image=localhost/jrivermc-lite:latest` durch
+`Image=ghcr.io/res80/jrivermc-lite:latest` ersetzen.
+
 Der Host-Netzwerkmodus ist fuer DLNA-/UPnP-Erkennung vorgesehen. JRiver-Ports
-sind dadurch direkt auf dem Host erreichbar; Portweiterleitungen mit `-p`
-sind nicht erforderlich.
+sind dadurch direkt auf dem Host erreichbar; Podman-`-p`-Portweiterleitungen
+werden bei `Network=host` nicht benoetigt.
+
+Status und Logs pruefen:
+
+```sh
+systemctl --user status jrivermc.service
+journalctl --user -u jrivermc.service
+```
+
+Den Container nach Konfigurationsaenderungen neu starten:
+
+```sh
+systemctl --user restart jrivermc.service
+```
+
+Werden die Dienste auch nach Abmeldung des Benutzers benoetigt, kann Lingering
+aktiviert werden:
+
+```sh
+loginctl enable-linger "$USER"
+```
 
 TigerVNC lauscht nur auf dem Loopback-Interface des Hosts. Vom Client aus den
 SSH-Tunnel starten:
