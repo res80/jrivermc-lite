@@ -1,0 +1,7 @@
+<JWM>
+    <FocusModel>click</FocusModel>
+    <Tray height="24" autohide="off">
+        <TaskList maxwidth="320"/>
+        <Clock format="%H:%M"/>
+    </Tray>
+</JWM>
